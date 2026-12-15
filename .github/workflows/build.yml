@@ -22,9 +22,9 @@ jobs:
             unzip -oq "$(ls *.zip | sort -V | tail -n1)" -d src
             cd src
           fi
-          gradle assembleDebug --no-daemon
+          gradle assembleDebug --no-daemon --console=plain > "$GITHUB_WORKSPACE/build.log" 2>&1 || { echo "BUILD FAILED - error lines:"; grep -E "^e: " "$GITHUB_WORKSPACE/build.log" | head -n 30; exit 1; }
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/clinic-app.apk"
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v8-${{ github.run_number }}" clinic-app.apk --title "clinic-app ${{ github.run_number }}" --notes "APK"
+        run: gh release create "build-${{ github.run_number }}" clinic-app.apk --title "clinic-app ${{ github.run_number }}" --notes "APK"
